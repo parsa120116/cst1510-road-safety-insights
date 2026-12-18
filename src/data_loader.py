@@ -9,7 +9,7 @@ from src.models import Collision
 
 # Only the columns the app uses; the other 30 DfT columns are ignored on purpose.
 REQUIRED_COLUMNS = [
-    "collision_ref_no", "date", "time", "day_of_week", "collision_severity",
+    "collision_index", "date", "time", "day_of_week", "collision_severity",
     "number_of_vehicles", "number_of_casualties", "speed_limit", "road_type",
     "light_conditions", "weather_conditions", "road_surface_conditions",
     "urban_or_rural_area", "latitude", "longitude", "police_force",
@@ -100,7 +100,7 @@ class CollisionDataLoader:
         frame["longitude"] = pd.to_numeric(frame["longitude"], errors="coerce")
 
         # 6. Duplicate references would break the UNIQUE constraint in the database.
-        frame = self._drop(frame, frame["collision_ref_no"].duplicated(), "duplicate reference")
+        frame = self._drop(frame, frame["collision_index"].duplicated(), "duplicate reference")
 
         frame["time"] = frame["time"].fillna("")
         return frame.reset_index(drop=True)
@@ -111,7 +111,7 @@ class CollisionDataLoader:
         collisions = []
         for row in frame.itertuples(index=False):
             collisions.append(Collision(
-                collision_ref=row.collision_ref_no,
+                collision_ref=row.collision_index,
                 collision_date=row.date.date(),
                 time=row.time,
                 day_of_week=row.day_of_week,
