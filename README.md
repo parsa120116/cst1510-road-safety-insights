@@ -62,7 +62,7 @@ seconds). The first account you register becomes the admin.
 python -m pytest -v
 ```
 
-27 tests in `tests/` cover data cleaning, bcrypt hashing and login (including a mocked `checkpw`),
+30 tests in `tests/` cover data cleaning, bcrypt hashing and login (including a mocked `checkpw`),
 CRUD, SQL-injection attempts, analytics and first-run seeding. Every test uses a fresh in-memory or
 temporary database, so the real database is never touched.
 
@@ -86,7 +86,7 @@ cst1510-road-safety-insights/
 │   ├── analytics.py            # dashboard numbers
 │   ├── services.py             # wires everything together, seeds the DB once
 │   └── ui.py                   # Streamlit helpers: cache, login guard, sidebar
-├── tests/                      # pytest suite (27 tests)
+├── tests/                      # pytest suite (30 tests)
 ├── data/dft_collisions_2025_sample.csv
 ├── scripts/make_sample.py
 ├── docs/                       # screenshots and saved test results
