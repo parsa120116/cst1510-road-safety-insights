@@ -139,6 +139,12 @@ class CollisionRepository:
         with self.db.connect() as conn:
             return conn.execute("SELECT COUNT(*) FROM collisions").fetchone()[0]
 
+    def created_by(self, collision_id: int) -> Optional[int]:
+        """Id of the user who added the record (None for rows seeded from the CSV)."""
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT created_by FROM collisions WHERE id = ?", (collision_id,)).fetchone()
+        return row["created_by"] if row else None
+
     # ---- Update -----------------------------------------------------------
     def update(self, collision: Collision) -> bool:
         """Overwrite one existing row. WHERE id = ? makes sure only that row changes."""
