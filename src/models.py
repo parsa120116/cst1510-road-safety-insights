@@ -52,6 +52,8 @@ class Collision:
             problems.append("A collision involves at least one vehicle.")
         if self.number_of_casualties < 1:
             problems.append("Injury collisions have at least one casualty.")
+        if self.time and self.hour is None:
+            problems.append("Time must be in 24-hour HH:MM format.")
         if self.collision_date > date.today():
             problems.append("Collision date cannot be in the future.")
         return problems
