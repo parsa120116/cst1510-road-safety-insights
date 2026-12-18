@@ -23,12 +23,19 @@ class UserRepository:
     def __init__(self, db: DatabaseManager):
         self.db = db
 
-    def add(self, username: str, password_hash: bytes, role: str = "analyst") -> User:
+    def add(self, username: str, password_hash: bytes, role: Optional[str] = "analyst") -> User:
+        """Insert a user. role=None means 'admin if this is the first user, otherwise analyst'.
+
+        That decision is made inside the single INSERT statement, so two people registering at the
+        same moment cannot both see an empty table and both become admin (SQLite runs one write at a time).
+        """
+        role_sql = "CASE WHEN (SELECT COUNT(*) FROM users) = 0 THEN 'admin' ELSE 'analyst' END" \
+            if role is None else "?"
+        params = (username, password_hash) if role is None else (username, password_hash, role)
         try:
             with self.db.connect() as conn:
                 cursor = conn.execute(
-                    "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
-                    (username, password_hash, role),
+                    f"INSERT INTO users (username, password_hash, role) VALUES (?, ?, {role_sql})", params,
                 )
                 new_id = cursor.lastrowid
         except sqlite3.IntegrityError as exc:

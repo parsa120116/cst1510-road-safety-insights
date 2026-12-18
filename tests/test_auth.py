@@ -61,3 +61,15 @@ def test_change_password(auth, users):
     assert auth.change_password(user, "Secret123", "NewPass123", "NewPass123").ok
     assert auth.login("gina", "NewPass123").ok
     assert not auth.login("gina", "Secret123").ok
+
+
+def test_overlong_password_at_login_is_refused_not_crashing(auth):
+    """Regression (Codex review): bcrypt 5 raises ValueError above 72 bytes."""
+    auth.register("hank", "Secret123", "Secret123")
+    assert not auth.login("hank", "A1" * 50).ok
+
+
+def test_role_is_decided_inside_the_insert(users):
+    """Regression (Codex review): the first-admin rule lives in one SQL statement, so it cannot race."""
+    assert users.add("u1", b"h", role=None).role == "admin"
+    assert users.add("u2", b"h", role=None).role == "analyst"

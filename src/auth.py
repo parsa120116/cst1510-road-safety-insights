@@ -40,7 +40,12 @@ class AuthService:
 
     @staticmethod
     def verify_password(password: str, password_hash: bytes) -> bool:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash)
+        encoded = password.encode("utf-8")
+        # bcrypt 5 raises ValueError for inputs over 72 bytes; no stored password can be that long,
+        # so such input is simply wrong (and must not crash the login page).
+        if len(encoded) > MAX_PASSWORD_BYTES:
+            return False
+        return bcrypt.checkpw(encoded, password_hash)
 
     # ---- validation -------------------------------------------------------
     @staticmethod
@@ -68,10 +73,9 @@ class AuthService:
         problems = self.password_problems(password)
         if problems:
             return AuthResult(False, "Password needs " + ", ".join(problems) + ".")
-        # The very first account becomes admin so someone can manage the data.
-        role = "admin" if self.users.count() == 0 else "analyst"
         try:
-            user = self.users.add(username, self.hash_password(password), role)
+            # role=None: the repository makes the very first account admin, inside the INSERT itself.
+            user = self.users.add(username, self.hash_password(password), role=None)
         except DuplicateError as exc:
             return AuthResult(False, str(exc))
         return AuthResult(True, f"Account '{user.username}' created. You can now log in.", user)
