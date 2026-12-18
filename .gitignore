@@ -1,0 +1,21 @@
+# Secrets: never commit these
+.env
+.streamlit/secrets.toml
+
+# Local SQLite database (created on first run, holds user accounts and password hashes)
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
