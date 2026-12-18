@@ -85,7 +85,12 @@ class CollisionDataLoader:
         for column in INTEGER_COLUMNS:
             frame[column] = pd.to_numeric(frame[column], errors="coerce")
         frame = self._drop(frame, frame[INTEGER_COLUMNS].isna().any(axis=1), "non-numeric code")
+        # Codes are whole numbers: 1.9 must be rejected, not silently truncated to 1 by astype(int).
+        frame = self._drop(frame, (frame[INTEGER_COLUMNS] % 1 != 0).any(axis=1), "non-integer code")
         frame[INTEGER_COLUMNS] = frame[INTEGER_COLUMNS].astype(int)
+
+        # A row without a reference cannot be stored or identified later.
+        frame = self._drop(frame, frame["collision_index"].fillna("").eq(""), "missing reference")
 
         # 3. Dates are day-first in the DfT file (04/02/2025 is 4 February).
         frame["date"] = pd.to_datetime(frame["date"], format="%d/%m/%Y", errors="coerce")

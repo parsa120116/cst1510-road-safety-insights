@@ -53,3 +53,14 @@ def test_shipped_sample_loads_without_losing_rows():
     collisions = loader.load_collisions()
     assert len(collisions) == 8000
     assert {c.severity for c in collisions} == {1, 2, 3}
+
+
+def test_decimal_codes_and_missing_reference_are_rejected(csv_file):
+    """Regression (Codex review): 1.9 must not be truncated to 1, and an empty reference must not crash."""
+    loader = CollisionDataLoader(csv_file(
+        GOOD,
+        "A6,05/02/2025,10:00,3,1.9,1,1,30,6,1,1,1,1,54.5,-1.2,17",
+        ",05/02/2025,10:00,3,3,1,1,30,6,1,1,1,1,54.5,-1.2,17",
+    ))
+    assert [c.collision_ref for c in loader.load_collisions()] == ["A1"]
+    assert loader.report.reasons == {"non-integer code": 1, "missing reference": 1}
