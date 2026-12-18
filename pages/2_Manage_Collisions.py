@@ -93,7 +93,9 @@ with create_tab:
     if new:
         try:
             repo.add(new, created_by=user["id"])
-            st.success(f"Collision {new.collision_ref} added (id {new.id}).")
+            # Rerun so the search table above (already drawn in this run) includes the new row.
+            st.session_state["flash"] = f"Collision {new.collision_ref} added (id {new.id})."
+            st.rerun()
         except (ValueError, DuplicateError) as exc:
             st.error(str(exc))
 
@@ -109,7 +111,8 @@ with update_tab:
         if changed:
             try:
                 repo.update(changed)
-                st.success(f"Collision {changed.collision_ref} updated.")
+                st.session_state["flash"] = f"Collision {changed.collision_ref} updated."
+                st.rerun()
             except ValueError as exc:
                 st.error(str(exc))
 

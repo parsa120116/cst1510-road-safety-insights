@@ -39,7 +39,7 @@ def require_login() -> dict:
     user = current_user()
     if user is None:
         st.warning("Please log in on the Home page to view this page.")
-        st.page_link("app.py", label="Go to login", icon="🔐")
+        st.page_link("Home.py", label="Go to login", icon="🔐")
         st.stop()
     render_sidebar(user)
     return user

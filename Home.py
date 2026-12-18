@@ -1,6 +1,6 @@
 """Road Safety Insights - home page with login and registration.
 
-Run with:  streamlit run app.py
+Run with:  streamlit run Home.py
 """
 import streamlit as st
 
