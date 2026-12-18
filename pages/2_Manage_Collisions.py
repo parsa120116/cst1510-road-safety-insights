@@ -21,9 +21,14 @@ if "flash" in st.session_state:
 
 def code_select(label: str, table: dict, current: int, key: str) -> int:
     """Selectbox that shows readable labels but returns the DfT numeric code."""
-    options = list(table)
-    index = options.index(current) if current in options else 0
-    return st.selectbox(label, options, index=index, format_func=lambda c: f"{c} - {table[c]}", key=key)
+    choices = dict(table)
+    # Keep a code that is not in the lookup (e.g. -1 = missing in the DfT data) as its own option,
+    # otherwise saving an unrelated edit would silently change it to the first option.
+    if current not in choices:
+        choices[current] = "Unknown / missing"
+    options = list(choices)
+    return st.selectbox(label, options, index=options.index(current),
+                        format_func=lambda c: f"{c} - {choices[c]}", key=key)
 
 
 def collision_form(prefix: str, existing: Collision | None = None) -> Collision | None:
@@ -40,8 +45,11 @@ def collision_form(prefix: str, existing: Collision | None = None) -> Collision 
         severity = code_select("Severity", codes.SEVERITY, c.severity if c else 3, f"{prefix}_sev")
         speed = a.selectbox("Speed limit", codes.VALID_SPEED_LIMITS,
                             index=codes.VALID_SPEED_LIMITS.index(c.speed_limit) if c else 1, key=f"{prefix}_speed")
-        vehicles = b.number_input("Vehicles", 1, 50, c.number_of_vehicles if c else 1, key=f"{prefix}_veh")
-        casualties = d.number_input("Casualties", 1, 100, c.number_of_casualties if c else 1, key=f"{prefix}_cas")
+        # No upper limit: real records exist with more than 100 casualties, and a maximum below the stored
+        # value makes Streamlit raise an error when that record is opened for editing.
+        vehicles = b.number_input("Vehicles", min_value=1, value=c.number_of_vehicles if c else 1, key=f"{prefix}_veh")
+        casualties = d.number_input("Casualties", min_value=1, value=c.number_of_casualties if c else 1,
+                                    key=f"{prefix}_cas")
         a, b = st.columns(2)
         with a:
             road = code_select("Road type", codes.ROAD_TYPE, c.road_type if c else 6, f"{prefix}_road")
