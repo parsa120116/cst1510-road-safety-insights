@@ -33,7 +33,7 @@ Built for **CST1510 Programming for Data Communication and Networks, Coursework 
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/AMIR-MAO/cst1510-road-safety-insights.git
+git clone https://github.com/parsa120116/cst1510-road-safety-insights.git
 cd cst1510-road-safety-insights
 python -m venv .venv
 # Windows
